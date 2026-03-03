@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Europeana Search</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+}
+input {
+    padding: 8px;
+    width: 300px;
+}
+button {
+    padding: 8px 12px;
+}
+.result {
+    margin-top: 15px;
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+.result a {
+    text-decoration: none;
+    font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+<h2>Search Europeana</h2>
+
+<input type="text" id="searchInput" placeholder="Enter search term">
+<button onclick="searchEuropeana()">Search</button>
+
+<div id="results"></div>
+
+<script>
+const API_KEY = "trustebr";
+
+function searchEuropeana() {
+    const query = document.getElementById("searchInput").value;
+    const url = `https://api.europeana.eu/record/v2/search.json?query=${encodeURIComponent(query)}&rows=10&wskey=${API_KEY}`;
+
+    fetch(url)
+        .then(response => response.json())
+        .then(data => {
+            const resultsDiv = document.getElementById("results");
+            resultsDiv.innerHTML = "";
+
+            if (!data.items || data.items.length === 0) {
+                resultsDiv.innerHTML = "<p>No results found.</p>";
+                return;
+            }
+
+            data.items.forEach(item => {
+                const div = document.createElement("div");
+                div.className = "result";
+
+                const title = item.title ? item.title[0] : "Untitled";
+                const link = item.edmIsShownAt || "#";
+
+                div.innerHTML = `
+                    <a href="${link}" target="_blank">${title}</a>
+                `;
+
+                resultsDiv.appendChild(div);
+            });
+        })
+        .catch(error => {
+            console.error("Error:", error);
+            document.getElementById("results").innerHTML = "<p>Error retrieving results.</p>";
+        });
+}
+</script>
+
+</body>
+</html>
